@@ -73,6 +73,8 @@ const state = {
   currentAssessment: null,
   recorder: null,
   isRecording: false,
+  isLoadingDemo: false,
+  currentDemoPresetId: null,
   compareIds: [],
   searchQuery: '',
   filterGoal: 'all',
@@ -400,7 +402,7 @@ function setPreviewAudio(blob, defaultLabel) {
   return objectUrl;
 }
 
-function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl }) {
+function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl, skipResultsScroll = false }) {
   try {
     const metrics = analyzeAudioBuffer(samples, sampleRate);
     const assessment = classifyVoice(metrics, state.profile, getLang());
@@ -415,8 +417,11 @@ function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl }) {
     };
     state.currentMetrics = metrics;
     state.currentAssessment = assessment;
+    if (sourceType !== 'demo') {
+      state.currentDemoPresetId = null;
+    }
 
-    renderAnalysisResults(metrics, assessment);
+    renderAnalysisResults(metrics, assessment, { scroll: !skipResultsScroll });
     return true;
   } catch (err) {
     console.error('Analysis error:', err);
@@ -537,26 +542,96 @@ async function handleAudioFile(file) {
   }
 }
 
-function handleDemoPreset(presetId) {
-  const demo = generateDemoVoice(presetId);
+async function handleDemoPreset(presetId) {
+  if (!presetId || state.isLoadingDemo) return;
+
+  const lang = getLang() === 'en' ? 'en' : 'pt-BR';
   const label = localizeDemoLabel(presetId) || DEMO_LABELS[presetId] || `Demo: ${presetId}`;
-  const objectUrl = setPreviewAudio(demo.wavBlob, label);
+  const DEMO_AUDIO_VERSION = 'gemini-3.8';
+  const url = `./assets/demo/${lang}/${presetId}.mp3?v=${DEMO_AUDIO_VERSION}`;
+  const chips = Array.from(document.querySelectorAll('.demo-chip[data-demo]'));
 
-  // Marca visualmente o botão demo selecionado
-  document.querySelectorAll('.demo-chip[data-demo]').forEach((chip) => {
-    chip.classList.toggle('is-active', chip.dataset.demo === presetId);
+  state.isLoadingDemo = true;
+  chips.forEach((chip) => {
+    const isTarget = chip.dataset.demo === presetId;
+    chip.classList.toggle('is-active', isTarget);
+    chip.disabled = true;
+    if (isTarget) {
+      chip.setAttribute('aria-busy', 'true');
+    } else {
+      chip.removeAttribute('aria-busy');
+    }
   });
 
-  const ok = runAnalysis({
-    samples: demo.samples,
-    sampleRate: demo.sampleRate,
-    sourceType: 'demo',
-    label,
-    objectUrl,
-  });
+  try {
+    showToast(t('demo_loading', { label }), 'info');
 
-  if (ok) {
-    showToast(t('demo_analyzed', { label }), 'success');
+    let audioBlob = null;
+    let samples = null;
+    let sampleRate = null;
+
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ao carregar ${url}`);
+      }
+      const blob = await res.blob();
+      const decoded = await decodeAudioFile(blob);
+      audioBlob = blob;
+      samples = decoded.samples;
+      sampleRate = decoded.sampleRate;
+    } catch (err) {
+      console.warn(
+        `[Catálogo de Voz] Falha ao carregar ou decodificar áudio demo real "${presetId}" (${url}); usando fallback sintético:`,
+        err
+      );
+      const demo = generateDemoVoice(presetId);
+      audioBlob = demo.wavBlob;
+      samples = demo.samples;
+      sampleRate = demo.sampleRate;
+    }
+
+    // setPreviewAudio revoga o objectUrl anterior (se existir) e cria um novo para o player
+    const objectUrl = setPreviewAudio(audioBlob, label);
+    state.currentDemoPresetId = presetId;
+
+    const ok = runAnalysis({
+      samples,
+      sampleRate,
+      sourceType: 'demo',
+      label,
+      objectUrl,
+      skipResultsScroll: true,
+    });
+
+    if (ok) {
+      showToast(t('demo_analyzed', { label }), 'success');
+      const previewWrapper = document.getElementById('audio-preview-wrapper');
+      if (previewWrapper) {
+        const reduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        requestAnimationFrame(() => {
+          const header = document.querySelector('.site-header');
+          const headerOffset = header ? header.getBoundingClientRect().height + 16 : 24;
+          const top =
+            previewWrapper.getBoundingClientRect().top + window.scrollY - headerOffset;
+          window.scrollTo({
+            top: Math.max(0, top),
+            behavior: reduced ? 'auto' : 'smooth',
+          });
+        });
+      }
+    }
+  } catch (err) {
+    console.error('Demo preset error:', err);
+    showToast(err?.message || t('analysis_error'), 'error');
+  } finally {
+    state.isLoadingDemo = false;
+    chips.forEach((chip) => {
+      chip.disabled = false;
+      chip.removeAttribute('aria-busy');
+    });
   }
 }
 
@@ -814,7 +889,9 @@ function renderAnalysisResults(metrics, assessment) {
 
   requestAnimationFrame(() => {
     redrawCharts();
-    section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (scroll) {
+      section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   });
 }
 
@@ -1488,6 +1565,15 @@ function setupLanguageSwitcher() {
     renderGoalPresetCards();
     renderGuide();
     renderCatalog();
+    if (state.currentAudio?.sourceType === 'demo' && state.currentDemoPresetId) {
+      const nextLabel =
+        localizeDemoLabel(state.currentDemoPresetId) ||
+        DEMO_LABELS[state.currentDemoPresetId] ||
+        `Demo: ${state.currentDemoPresetId}`;
+      state.currentAudio.label = nextLabel;
+      const labelInput = document.getElementById('entry-label-input');
+      if (labelInput) labelInput.value = nextLabel;
+    }
     if (state.currentMetrics) {
       state.currentAssessment = classifyVoice(state.currentMetrics, state.profile, nextLang);
       const overallLabelEl = document.getElementById('result-overall-label');

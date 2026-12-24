@@ -72,7 +72,13 @@ const server = http.createServer((req, res) => {
       'Content-Length': stats.size,
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control':
-        ext === '.html' || ext === '.css' || ext === '.js' || ext === '.mjs'
+        ext === '.html' ||
+        ext === '.css' ||
+        ext === '.js' ||
+        ext === '.mjs' ||
+        ext === '.mp3' ||
+        ext === '.wav' ||
+        ext === '.ogg'
           ? 'no-cache'
           : 'public, max-age=3600',
     });
