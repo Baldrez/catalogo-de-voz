@@ -2,7 +2,7 @@
 
 [English](#english) · [Português](#português)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloud%20Run-5BCEFA?style=flat-square)](https://catalogo-de-voz-1068502557410.us-east1.run.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-5BCEFA?style=flat-square)](https://baldrez.github.io/catalogo-de-voz/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5A9B8?style=flat-square)](./LICENSE)
 [![Zero Build](https://img.shields.io/badge/Build-Zero%20Build%20(ES%20Modules)-success?style=flat-square)](#run-locally)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-6C5CE7?style=flat-square)](#privacy)
@@ -13,7 +13,7 @@
 
 ## English
 
-> **Live demo:** https://catalogo-de-voz-1068502557410.us-east1.run.app
+> **Live demo:** https://baldrez.github.io/catalogo-de-voz/ (mirror: [Cloud Run](https://catalogo-de-voz-1068502557410.us-east1.run.app))
 
 **Catálogo de Voz (Voice Catalog)** is a free, open-source web application that analyzes a spoken generic phrase and classifies the **4 vocal pillars** — **Pitch (`f0`)**, **Vocal Weight (Opacity)**, **Resonance (Focus)**, and **Intonation (Fluctuation)**. Alongside real-time acoustic analysis, it offers welcoming feedback, personalized suggestions, and practical exercises for anyone exploring, training, or tracking their voice over time.
 
@@ -125,7 +125,7 @@ This project is released under the **MIT License** — you are free to use, stud
 
 ## Português
 
-> **Demo ao vivo:** https://catalogo-de-voz-1068502557410.us-east1.run.app
+> **Demo ao vivo:** https://baldrez.github.io/catalogo-de-voz/ (espelho: [Cloud Run](https://catalogo-de-voz-1068502557410.us-east1.run.app))
 
 O **Catálogo de Voz** é uma ferramenta web gratuita e de código aberto que analisa a voz a partir de uma frase genérica e classifica os **4 pilares vocais** — **Tom (Pitch)**, **Opacidade (Peso Vocal)**, **Foco (Ressonância)** e **Flutuação (Entonação)**. Além da análise acústica em tempo real, o app oferece feedback acolhedor, sugestões personalizadas e exercícios práticos para quem deseja explorar, treinar ou acompanhar a evolução da própria voz ao longo do tempo.
 
