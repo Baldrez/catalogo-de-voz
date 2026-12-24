@@ -1,0 +1,13 @@
+{
+  "name": "catalogo-de-voz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catálogo de Voz — Análise dos 4 Pilares Vocais (Tom, Opacidade, Foco e Flutuação)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Catálogo de Voz — Análise acolhedora e acompanhamento dos 4 pilares vocais: Tom, Opacidade, Foco e Flutuação.">
+  <title>Catálogo de Voz — Análise dos 4 Pilares Vocais</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%235BCEFA'/%3E%3Cstop offset='50%25' stop-color='%23F5A9B8'/%3E%3Cstop offset='100%25' stop-color='%235BCEFA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 17v-2M12 21V11M16 24V8M20 20V12M24 17v-2' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('catalogo-voz-theme');
+        if (saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+        var lang = localStorage.getItem('catalogo-voz-lang');
+        if (lang === 'en' || lang === 'pt-BR') {
+          document.documentElement.setAttribute('lang', lang);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">Ir para o conteúdo principal</a>
+
+  <div class="app-shell">
+    <!-- Cabeçalho editorial -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="13" width="4" height="10" rx="2" fill="currentColor" opacity="0.55"/>
+              <rect x="9" y="7" width="4" height="22" rx="2" fill="currentColor" opacity="0.8"/>
+              <rect x="16" y="4" width="4" height="28" rx="2" fill="currentColor"/>
+              <rect x="23" y="9" width="4" height="18" rx="2" fill="currentColor" opacity="0.75"/>
+              <rect x="30" y="14" width="4" height="8" rx="2" fill="currentColor" opacity="0.5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="site-title" data-i18n="app_title">Catálogo de Voz</h1>
+            <p class="site-subtitle" data-i18n="app_subtitle">Análise dos 4 Pilares Vocais</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="goal-pill" title="Objetivo vocal ativo" data-i18n-title="goal_pill_title">
+            <span class="goal-pill-dot" aria-hidden="true"></span>
+            <span class="goal-pill-label" data-i18n="goal_pill_label">Objetivo:</span>
+            <span id="active-goal-badge" class="goal-pill-value">Feminina suave</span>
+          </div>
+          <select id="lang-select" class="lang-select" aria-label="Idioma / Language" title="Idioma / Language" data-i18n-aria-label="lang_select_aria" data-i18n-title="lang_select_title">
+            <option value="pt-BR">pt-BR</option>
+            <option value="en">English</option>
+          </select>
+          <button
+            type="button"
+            id="btn-theme"
+            class="btn-icon"
+            aria-label="Alternar entre tema claro e escuro"
+            title="Alternar tema"
+            data-i18n-aria-label="theme_toggle_aria"
+            data-i18n-title="theme_toggle_title"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação por abas ARIA -->
+      <nav class="tabs-bar" aria-label="Seções principais" data-i18n-aria-label="nav_main_aria">
+        <div class="tabs-list" role="tablist" aria-label="Navegação do Catálogo de Voz" data-i18n-aria-label="tablist_aria">
+          <button
+            type="button"
+            role="tab"
+            id="tab-analisar"
+            data-tab="analisar"
+            aria-selected="true"
+            aria-controls="panel-analisar"
+            class="tab-btn is-active"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V5.5A2.5 2.5 0 0 1 10 3Z"/>
+              <path d="M5 9.5a5 5 0 0 0 10 0M10 14.5V17.5M7 17.5h6"/>
+            </svg>
+            <span data-i18n="tab_analisar">Analisar Voz</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-catalogo"
+            data-tab="catalogo"
+            aria-selected="false"
+            aria-controls="panel-catalogo"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3.5" width="14" height="3.2" rx="1"/>
+              <rect x="3" y="8.4" width="14" height="3.2" rx="1"/>
+              <rect x="3" y="13.3" width="14" height="3.2" rx="1"/>
+            </svg>
+            <span data-i18n="tab_catalogo">Meu Catálogo</span>
+            <span id="catalog-count" class="tab-badge" aria-label="registros salvos" data-i18n-aria-label="catalog_count_aria">0</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-objetivo"
+            data-tab="objetivo"
+            aria-selected="false"
+            aria-controls="panel-objetivo"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.8"/>
+              <circle cx="10" cy="10" r="3.4"/>
+              <circle cx="10" cy="10" r="1" fill="currentColor"/>
+            </svg>
+            <span data-i18n="tab_objetivo">Meu Objetivo</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-guia"
+            data-tab="guia"
+            aria-selected="false"
+            aria-controls="panel-guia"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 4.5C5.2 4.5 7.5 5 10 6.5c2.5-1.5 4.8-2 7-2v11c-2.2 0-4.5.5-7 2-2.5-1.5-4.8-2-7-2v-11Z"/>
+              <path d="M10 6.5v11"/>
+            </svg>
+            <span data-i18n="tab_guia">Guia dos 4 Pilares</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- ABA 1: ANALISAR VOZ -->
+      <section
+        id="panel-analisar"
+        role="tabpanel"
+        aria-labelledby="tab-analisar"
+        class="tab-panel"
+        tabindex="0"
+      >
+        <div class="panel-intro">
+          <div>
+            <h2 class="section-heading" data-i18n="analyze_heading">Estúdio de Análise</h2>
+            <p class="section-lead" data-i18n="analyze_lead">
+              Leia uma frase em voz natural, envie um áudio ou experimente uma voz de demonstração para observar seu Tom, Opacidade, Foco e Flutuação.
+            </p>
+          </div>
+          <p class="privacy-note">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="8" width="11" height="7.5" rx="2"/>
+              <path d="M6 8V5.8a3 3 0 0 1 6 0V8"/>
+            </svg>
+            <span data-i18n="privacy_note">100% no seu navegador — seu áudio não sai do dispositivo.</span>
+          </p>
+        </div>
+
+        <!-- Passo 1: Frase de leitura -->
+        <div class="studio-card phrase-card">
+          <div class="card-header-row">
+            <div>
+              <span class="step-label" data-i18n="step1_label">Passo 1 · Roteiro de leitura</span>
+              <h3 class="card-title" data-i18n="step1_title">Escolha ou personalize sua frase</h3>
+            </div>
+            <span id="phrase-focus-badge" class="focus-badge" data-i18n="phrase_focus_default">Equilíbrio fonético</span>
+          </div>
+
+          <div class="phrase-controls">
+            <div class="field-group field-grow">
+              <label for="phrase-select" data-i18n="phrase_select_label">Frase genérica sugerida</label>
+              <select id="phrase-select" class="input-control">
+                <option value="" data-i18n="phrase_loading">Carregando frases...</option>
+              </select>
+            </div>
+            <button type="button" id="btn-random-phrase" class="btn btn-secondary">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 5h3.5l7 8H16"/>
+                <path d="M13.5 3l2.5 2-2.5 2"/>
+                <path d="M13.5 11l2.5 2-2.5 2"/>
+                <path d="M2 13h3.5l1.8-2.1M10.7 7.1L12.5 5H16"/>
+              </svg>
+              <span data-i18n="btn_random_phrase">Sortear outra</span>
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label for="phrase-text" class="sr-only" data-i18n="phrase_text_aria">Texto da frase para ler durante a gravação</label>
+            <textarea
+              id="phrase-text"
+              class="phrase-textarea"
+              rows="3"
+              placeholder="Escreva ou escolha uma frase confortável para ler em voz natural..."
+              data-i18n-placeholder="phrase_text_placeholder"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Passo 2: Entrada de áudio -->
+        <div class="studio-grid capture-grid">
+          <!-- Gravação ao vivo -->
+          <div class="studio-card capture-card">
+            <div class="card-header-row">
+              <div>
+                <span class="step-label" data-i18n="step2a_label">Passo 2A · Microfone</span>
+                <h3 class="card-title" data-i18n="step2a_title">Gravar agora</h3>
+              </div>
+              <span id="record-timer" class="mono-timer" aria-live="off">00:00</span>
+            </div>
+
+            <p class="card-description" data-i18n="step2a_desc">
+              Fale a frase com calma, a um palmo do microfone, sem forçar a garganta.
+            </p>
+
+            <div class="record-controls">
+              <button type="button" id="btn-record" class="btn btn-primary btn-record">
+                <span class="record-dot" aria-hidden="true"></span>
+                <span data-i18n="btn_record_start">Iniciar gravação</span>
+              </button>
+            </div>
+
+            <div class="meter-wrapper" aria-label="Nível de captação do microfone" data-i18n-aria-label="mic_meter_aria">
+              <div class="meter-track">
+                <div id="mic-level-bar" class="meter-fill"></div>
+              </div>
+              <p id="record-status" class="status-text" aria-live="polite" data-i18n="record_status_ready">
+                Pronto para gravar quando você estiver confortável.
+              </p>
+            </div>
+          </div>
+
+          <!-- Upload de áudio -->
+          <div class="studio-card capture-card">
+            <span class="step-label" data-i18n="step2b_label">Passo 2B · Arquivo</span>
+            <h3 class="card-title" data-i18n="step2b_title">Enviar áudio gravado</h3>
+
+            <label id="dropzone" class="dropzone" for="audio-file-input">
+              <input id="audio-file-input" type="file" accept="audio/*" class="sr-only">
+              <svg class="dropzone-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 18V6M9.5 10.5L14 6l4.5 4.5"/>
+                <path d="M5 18.5v2.2A2.3 2.3 0 0 0 7.3 23h13.4a2.3 2.3 0 0 0 2.3-2.3v-2.2"/>
+              </svg>
+              <span class="dropzone-title" data-i18n="dropzone_title">Clique para escolher ou arraste um arquivo</span>
+              <span class="dropzone-hint" data-i18n="dropzone_hint">WAV, MP3, OGG, M4A ou WEBM</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Demonstração instantânea sem microfone -->
+        <div class="studio-card demo-strip">
+          <div class="demo-strip-text">
+            <span class="step-label" data-i18n="demo_step_label">Sem microfone agora?</span>
+            <h3 class="card-title" data-i18n="demo_title">Experimente uma voz de demonstração</h3>
+            <p class="card-description" data-i18n="demo_desc">Ouça e analise na hora quatro perfis sintéticos distintos para conhecer os pilares.</p>
+          </div>
+          <div id="demo-presets-row" class="demo-presets-row">
+            <button type="button" class="demo-chip" data-demo="grave_densa">
+              <span class="demo-chip-title" data-i18n="demo_grave_densa">Grave &amp; densa</span>
+              <span class="demo-chip-meta" data-i18n="demo_grave_densa_meta">~115 Hz</span>
+            </button>
+            <button type="button" class="demo-chip" data-demo="androgina_equilibrada">
+              <span class="demo-chip-title" data-i18n="demo_androgina_equilibrada">Andrógina equilibrada</span>
+              <span class="demo-chip-meta" data-i18n="demo_androgina_equilibrada_meta">~165 Hz</span>
+            </button>
+            <button type="button" class="demo-chip" data-demo="feminina_brilhante">
+              <span class="demo-chip-title" data-i18n="demo_feminina_brilhante">Feminina brilhante</span>
+              <span class="demo-chip-meta" data-i18n="demo_feminina_brilhante_meta">~220 Hz</span>
+            </button>
+            <button type="button" class="demo-chip" data-demo="feminina_suave">
+              <span class="demo-chip-title" data-i18n="demo_feminina_suave">Feminina suave</span>
+              <span class="demo-chip-meta" data-i18n="demo_feminina_suave_meta">~200 Hz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Player de pré-escuta -->
+        <div id="audio-preview-wrapper" class="studio-card audio-preview-card" hidden>
+          <div class="audio-preview-header">
+            <div>
+              <span class="step-label" data-i18n="audio_loaded_label">Áudio carregado</span>
+              <h3 class="card-title" data-i18n="audio_loaded_title">Ouvir gravação</h3>
+            </div>
+            <button type="button" id="btn-reanalyze" class="btn btn-secondary">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 9a6 6 0 1 1-1.76-4.24L15 6.5"/>
+                <path d="M15 3v3.5h-3.5"/>
+              </svg>
+              <span data-i18n="btn_reanalyze">Reanalisar áudio</span>
+            </button>
+          </div>
+          <audio id="audio-preview" controls preload="metadata" class="audio-player"></audio>
+        </div>
+
+        <!-- Aviso de qualidade -->
+        <div id="quality-warning" class="callout callout-warning" role="alert" hidden></div>
+
+        <!-- Resultados da análise -->
+        <section id="analysis-results" class="results-section" aria-label="Resultados da análise vocal" data-i18n-aria-label="results_section_aria" hidden>
+          <!-- Resumo geral -->
+          <div class="studio-card summary-card">
+            <div class="summary-score-block">
+              <div class="score-ring">
+                <span id="result-overall-score" class="score-value">--</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="summary-text-block">
+                <span class="step-label" data-i18n="result_alignment_label">Alinhamento com seu objetivo</span>
+                <h3 id="result-overall-label" class="summary-heading" data-i18n="result_waiting_title">Aguardando análise</h3>
+                <p id="result-overall-summary" class="summary-description" data-i18n="result_waiting_summary">
+                  Assim que uma amostra for analisada, você verá uma leitura clara e acolhedora dos 4 pilares.
+                </p>
+                <div class="summary-meta">
+                  <span class="meta-chip">
+                    <span data-i18n="duration_prefix">Duração:</span> <strong id="result-duration" class="mono">--</strong>
+                  </span>
+                  <span class="meta-chip">
+                    <span data-i18n="voiced_prefix">Trecho vozeado:</span> <strong id="result-voiced-ratio" class="mono">--</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Salvar no catálogo / copiar relatório -->
+            <div class="save-entry-bar">
+              <div class="field-group">
+                <label for="entry-label-input" data-i18n="entry_label_title">Rótulo deste registro</label>
+                <input
+                  type="text"
+                  id="entry-label-input"
+                  class="input-control"
+                  placeholder="Ex.: Treino matinal · leitura relaxada"
+                  data-i18n-placeholder="entry_label_placeholder"
+                  maxlength="80"
+                >
+              </div>
+              <div class="field-group">
+                <label for="entry-notes-input" data-i18n="entry_notes_title">Observações pessoais (opcional)</label>
+                <textarea
+                  id="entry-notes-input"
+                  class="input-control"
+                  rows="2"
+                  placeholder="Como a garganta se sentiu? Estava com sono, hidratade, após aquecimento?"
+                  data-i18n-placeholder="entry_notes_placeholder"
+                  maxlength="400"
+                ></textarea>
+              </div>
+              <div class="save-actions">
+                <button type="button" id="btn-save-catalog" class="btn btn-primary">
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 15.5h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h8.2l3.8 3.8v8.2a1 1 0 0 1-1 1Z"/>
+                    <path d="M6 2.5v4h5v-4M5.5 15.5v-5h7v5"/>
+                  </svg>
+                  <span data-i18n="btn_save_catalog">Salvar no catálogo</span>
+                </button>
+                <button type="button" id="btn-copy-report" class="btn btn-secondary">
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="6" y="6" width="9" height="9" rx="1.5"/>
+                    <path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/>
+                  </svg>
+                  <span data-i18n="btn_copy_report">Copiar relatório</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Os 4 cartões de pilar -->
+          <div class="section-subheader">
+            <h3 class="subsection-heading" data-i18n="pillars_reading_heading">Leitura por pilar</h3>
+            <p class="subsection-hint" data-i18n="pillars_reading_hint">Comparação da sua amostra atual com a faixa-alvo do objetivo selecionado.</p>
+          </div>
+          <div id="pillar-cards-grid" class="pillar-cards-grid"></div>
+
+          <!-- Visualizações acústicas -->
+          <div class="section-subheader">
+            <h3 class="subsection-heading" data-i18n="charts_section_heading">Visualizações acústicas</h3>
+            <p class="subsection-hint" data-i18n="charts_section_hint">Mapas visuais em tempo real para acompanhar equilíbrio, melodia e ressonância.</p>
+          </div>
+          <div class="charts-grid">
+            <figure class="studio-card chart-card chart-card-radar">
+              <figcaption class="chart-caption">
+                <span class="chart-title" data-i18n="chart_radar_title">Mapa dos 4 Pilares</span>
+                <span class="chart-subtitle" data-i18n="chart_radar_subtitle">Atual vs. faixa-alvo</span>
+              </figcaption>
+              <div class="canvas-frame">
+                <canvas id="radar-chart" width="420" height="360" aria-label="Gráfico radar comparando os 4 pilares vocais com a meta" data-i18n-aria-label="chart_radar_aria"></canvas>
+              </div>
+            </figure>
+
+            <div class="charts-stack">
+              <figure class="studio-card chart-card">
+                <figcaption class="chart-caption">
+                  <span class="chart-title" data-i18n="chart_pitch_title">Contorno de Tom &amp; Flutuação</span>
+                  <span class="chart-subtitle" data-i18n="chart_pitch_subtitle">Frequência fundamental (Hz) ao longo do tempo</span>
+                </figcaption>
+                <div class="canvas-frame">
+                  <canvas id="pitch-chart" width="640" height="240" aria-label="Gráfico de contorno de tom em Hz ao longo do tempo" data-i18n-aria-label="chart_pitch_aria"></canvas>
+                </div>
+              </figure>
+
+              <figure class="studio-card chart-card">
+                <figcaption class="chart-caption">
+                  <span class="chart-title" data-i18n="chart_spectrum_title">Perfil Espectral · Foco &amp; Opacidade</span>
+                  <span class="chart-subtitle" data-i18n="chart_spectrum_subtitle">Distribuição de energia (80 Hz – 5 kHz) e formantes</span>
+                </figcaption>
+                <div class="canvas-frame">
+                  <canvas id="spectrum-chart" width="640" height="220" aria-label="Gráfico do espectro de frequências com marcadores de formantes" data-i18n-aria-label="chart_spectrum_aria"></canvas>
+                </div>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Plano de melhoria personalizado -->
+          <div class="studio-card plan-card">
+            <div class="section-subheader tight">
+              <div>
+                <span class="step-label" data-i18n="plan_step_label">Próximos passos</span>
+                <h3 class="subsection-heading" data-i18n="plan_heading">Plano de prática personalizado</h3>
+              </div>
+            </div>
+            <div id="improvement-plan-container" class="improvement-plan-container"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ABA 2: MEU CATÁLOGO -->
+      <section
+        id="panel-catalogo"
+        role="tabpanel"
+        aria-labelledby="tab-catalogo"
+        class="tab-panel"
+        tabindex="0"
+        hidden
+      >
+        <div class="panel-intro">
+          <div>
+            <h2 class="section-heading" data-i18n="catalog_heading">Meu Catálogo de Voz</h2>
+            <p class="section-lead" data-i18n="catalog_lead">
+              Acompanhe sua evolução ao longo do tempo. Selecione até 2 registros para comparar lado a lado.
+            </p>
+          </div>
+        </div>
+
+        <div class="studio-card catalog-toolbar">
+          <div class="toolbar-fields">
+            <div class="field-group field-grow">
+              <label for="catalog-search" data-i18n="catalog_search_label">Buscar registros</label>
+              <input
+                type="search"
+                id="catalog-search"
+                class="input-control"
+                placeholder="Buscar por rótulo, frase ou observação..."
+                data-i18n-placeholder="catalog_search_placeholder"
+              >
+            </div>
+            <div class="field-group">
+              <label for="catalog-filter-goal" data-i18n="catalog_filter_label">Filtrar por objetivo</label>
+              <select id="catalog-filter-goal" class="input-control">
+                <option value="all" data-i18n="filter_all_goals">Todos os objetivos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm" data-i18n="btn_export_json">Exportar JSON</button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm" data-i18n="btn_export_csv">Exportar CSV</button>
+            <button type="button" id="btn-clear-catalog" class="btn btn-danger-ghost btn-sm" data-i18n="btn_clear_catalog">Limpar tudo</button>
+          </div>
+        </div>
+
+        <!-- Painel de comparação lado a lado -->
+        <div id="catalog-compare-box" class="studio-card compare-box" hidden>
+          <div class="card-header-row">
+            <div>
+              <span class="step-label" data-i18n="compare_step_label">Comparação lado a lado</span>
+              <h3 class="card-title" data-i18n="compare_title">Evolução entre os 2 registros selecionados</h3>
+            </div>
+          </div>
+          <div id="compare-content" class="compare-content"></div>
+        </div>
+
+        <!-- Lista do catálogo -->
+        <div id="catalog-list" class="catalog-list"></div>
+
+        <!-- Estado vazio -->
+        <div id="catalog-empty" class="empty-state">
+          <svg class="empty-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="6" width="26" height="28" rx="4"/>
+            <path d="M13 15h14M13 21h10M13 27h6"/>
+          </svg>
+          <h3 data-i18n="catalog_empty_title">Seu catálogo ainda está vazio</h3>
+          <p data-i18n="catalog_empty_desc">
+            Faça uma análise na aba Analisar Voz e salve o resultado para acompanhar seu progresso com carinho e clareza.
+          </p>
+        </div>
+      </section>
+
+      <!-- ABA 3: MEU OBJETIVO -->
+      <section
+        id="panel-objetivo"
+        role="tabpanel"
+        aria-labelledby="tab-objetivo"
+        class="tab-panel"
+        tabindex="0"
+        hidden
+      >
+        <div class="panel-intro">
+          <div>
+            <h2 class="section-heading" data-i18n="goal_heading">Meu Objetivo Vocal</h2>
+            <p class="section-lead" data-i18n="goal_lead">
+              Não existe uma única voz certa. Escolha a direção que faz sentido para você agora ou ajuste cada pilar manualmente.
+            </p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="profile-form">
+          <div class="studio-card">
+            <div class="field-group field-narrow">
+              <label for="profile-name" data-i18n="profile_name_label">Como prefere ser chamade?</label>
+              <input
+                type="text"
+                id="profile-name"
+                class="input-control"
+                placeholder="Seu nome ou apelido (opcional)"
+                data-i18n-placeholder="profile_name_placeholder"
+                maxlength="60"
+              >
+            </div>
+          </div>
+
+          <div class="studio-card">
+            <span class="step-label" data-i18n="goal_ref_label">Referência de objetivo</span>
+            <h3 class="card-title" data-i18n="goal_ref_title">Escolha um perfil inicial</h3>
+            <p class="card-description" data-i18n="goal_ref_desc">As faixas abaixo orientam os gráficos e o plano de prática — você pode mudar sempre que quiser.</p>
+            <div id="goal-presets-grid" class="goal-presets-grid"></div>
+          </div>
+
+          <section id="custom-targets-section" class="studio-card targets-card" aria-labelledby="custom-targets-heading">
+            <div class="card-header-row">
+              <div>
+                <span class="step-label" data-i18n="targets_step_label">Ajuste fino</span>
+                <h3 id="custom-targets-heading" class="card-title" data-i18n="targets_heading">Faixas-alvo por pilar</h3>
+              </div>
+              <p class="subsection-hint" data-i18n="targets_hint">Mínimo, ideal e máximo para cada parâmetro.</p>
+            </div>
+
+            <div class="targets-grid">
+              <!-- Tom -->
+              <fieldset class="target-group" data-pillar="tom">
+                <legend class="target-legend">
+                  <span class="pillar-dot pillar-dot-tom" aria-hidden="true"></span>
+                  <span data-i18n="target_legend_tom">Tom (Hz)</span>
+                  <span id="target-display-tom" class="target-display mono">--</span>
+                </legend>
+                <div class="range-row">
+                  <label for="target-tom-min" data-i18n="slider_min">Mínimo</label>
+                  <input type="range" id="target-tom-min" data-pillar="tom" data-bound="min" min="80" max="300" step="1" value="175">
+                </div>
+                <div class="range-row">
+                  <label for="target-tom-ideal" data-i18n="slider_ideal">Ideal</label>
+                  <input type="range" id="target-tom-ideal" data-pillar="tom" data-bound="ideal" min="80" max="320" step="1" value="205">
+                </div>
+                <div class="range-row">
+                  <label for="target-tom-max" data-i18n="slider_max">Máximo</label>
+                  <input type="range" id="target-tom-max" data-pillar="tom" data-bound="max" min="100" max="340" step="1" value="240">
+                </div>
+              </fieldset>
+
+              <!-- Opacidade -->
+              <fieldset class="target-group" data-pillar="opacidade">
+                <legend class="target-legend">
+                  <span class="pillar-dot pillar-dot-opacidade" aria-hidden="true"></span>
+                  <span data-i18n="target_legend_opacidade">Opacidade / Peso (0–100)</span>
+                  <span id="target-display-opacidade" class="target-display mono">--</span>
+                </legend>
+                <div class="range-row">
+                  <label for="target-opacidade-min" data-i18n="slider_min">Mínimo</label>
+                  <input type="range" id="target-opacidade-min" data-pillar="opacidade" data-bound="min" min="0" max="100" step="1" value="15">
+                </div>
+                <div class="range-row">
+                  <label for="target-opacidade-ideal" data-i18n="slider_ideal">Ideal</label>
+                  <input type="range" id="target-opacidade-ideal" data-pillar="opacidade" data-bound="ideal" min="0" max="100" step="1" value="30">
+                </div>
+                <div class="range-row">
+                  <label for="target-opacidade-max" data-i18n="slider_max">Máximo</label>
+                  <input type="range" id="target-opacidade-max" data-pillar="opacidade" data-bound="max" min="0" max="100" step="1" value="48">
+                </div>
+              </fieldset>
+
+              <!-- Foco -->
+              <fieldset class="target-group" data-pillar="foco">
+                <legend class="target-legend">
+                  <span class="pillar-dot pillar-dot-foco" aria-hidden="true"></span>
+                  <span data-i18n="target_legend_foco">Foco / Ressonância (0–100)</span>
+                  <span id="target-display-foco" class="target-display mono">--</span>
+                </legend>
+                <div class="range-row">
+                  <label for="target-foco-min" data-i18n="slider_min">Mínimo</label>
+                  <input type="range" id="target-foco-min" data-pillar="foco" data-bound="min" min="0" max="100" step="1" value="55">
+                </div>
+                <div class="range-row">
+                  <label for="target-foco-ideal" data-i18n="slider_ideal">Ideal</label>
+                  <input type="range" id="target-foco-ideal" data-pillar="foco" data-bound="ideal" min="0" max="100" step="1" value="70">
+                </div>
+                <div class="range-row">
+                  <label for="target-foco-max" data-i18n="slider_max">Máximo</label>
+                  <input type="range" id="target-foco-max" data-pillar="foco" data-bound="max" min="0" max="100" step="1" value="88">
+                </div>
+              </fieldset>
+
+              <!-- Flutuação -->
+              <fieldset class="target-group" data-pillar="flutuacao">
+                <legend class="target-legend">
+                  <span class="pillar-dot pillar-dot-flutuacao" aria-hidden="true"></span>
+                  <span data-i18n="target_legend_flutuacao">Flutuação / Entonação (0–100)</span>
+                  <span id="target-display-flutuacao" class="target-display mono">--</span>
+                </legend>
+                <div class="range-row">
+                  <label for="target-flutuacao-min" data-i18n="slider_min">Mínimo</label>
+                  <input type="range" id="target-flutuacao-min" data-pillar="flutuacao" data-bound="min" min="0" max="100" step="1" value="50">
+                </div>
+                <div class="range-row">
+                  <label for="target-flutuacao-ideal" data-i18n="slider_ideal">Ideal</label>
+                  <input type="range" id="target-flutuacao-ideal" data-pillar="flutuacao" data-bound="ideal" min="0" max="100" step="1" value="68">
+                </div>
+                <div class="range-row">
+                  <label for="target-flutuacao-max" data-i18n="slider_max">Máximo</label>
+                  <input type="range" id="target-flutuacao-max" data-pillar="flutuacao" data-bound="max" min="0" max="100" step="1" value="88">
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <div class="studio-card">
+            <div class="field-group">
+              <label for="profile-notes" data-i18n="profile_notes_label">Intenções e lembretes para a sua jornada</label>
+              <textarea
+                id="profile-notes"
+                class="input-control"
+                rows="3"
+                placeholder="Ex.: quero manter conforto no dia a dia e evitar tensão no pescoço..."
+                data-i18n-placeholder="profile_notes_placeholder"
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" id="btn-save-profile" class="btn btn-primary" data-i18n="btn_save_profile">Salvar objetivo</button>
+              <p id="profile-save-feedback" class="feedback-text" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ABA 4: GUIA DOS 4 PILARES -->
+      <section
+        id="panel-guia"
+        role="tabpanel"
+        aria-labelledby="tab-guia"
+        class="tab-panel"
+        tabindex="0"
+        hidden
+      >
+        <div class="panel-intro">
+          <div>
+            <h2 class="section-heading" data-i18n="guide_heading">Guia dos 4 Pilares Vocais</h2>
+            <p class="section-lead" data-i18n="guide_lead">
+              Entenda de forma clara e prática como Tom, Opacidade, Foco e Flutuação trabalham juntos na percepção da voz.
+            </p>
+          </div>
+        </div>
+
+        <div id="guide-pillars-container" class="guide-pillars-grid"></div>
+
+        <div class="studio-card guide-section-card">
+          <span class="step-label" data-i18n="guide_health_step">Cuidado e sustentabilidade</span>
+          <h3 class="subsection-heading" data-i18n="guide_health_heading">Saúde vocal acima de tudo</h3>
+          <div id="guide-health-tips" class="health-tips-grid"></div>
+        </div>
+
+        <div class="studio-card guide-section-card">
+          <span class="step-label" data-i18n="guide_refs_step">Fontes e leitura recomendada</span>
+          <h3 class="subsection-heading" data-i18n="guide_refs_heading">Artigos, pesquisas e tutoriais</h3>
+          <div id="guide-references-list" class="references-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p data-i18n="footer_disclaimer">
+        Catálogo de Voz · Ferramenta educativa de autoconhecimento vocal. As métricas acústicas são estimativas de apoio e não substituem acompanhamento fonoaudiológico.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toast de notificações -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Dialog nativo para detalhes de uma entrada do catálogo -->
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-dialog-title" closedby="any">
+    <div class="detail-dialog-inner">
+      <header class="detail-dialog-header">
+        <h1 id="detail-dialog-title" class="detail-dialog-title" data-i18n="dialog_default_title">Detalhes do registro</h1>
+        <button type="button" id="btn-close-dialog" class="btn-icon" aria-label="Fechar detalhes" data-i18n-aria-label="dialog_close_aria">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15"/>
+          </svg>
+        </button>
+      </header>
+      <div id="detail-dialog-body" class="detail-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
