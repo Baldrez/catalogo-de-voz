@@ -216,35 +216,70 @@ export function samplesToWavBlob(samples, sampleRate = 22050) {
 // 1. Gravação via microfone (Web Audio API + MediaRecorder)
 // ---------------------------------------------------------------------------
 
+function isEnglishLang() {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem('catalogo-voz-lang') === 'en';
+  } catch {
+    return false;
+  }
+}
+
+function dspMsg(pt, en) {
+  return isEnglishLang() ? en : pt;
+}
+
 function mapMicrophoneError(err) {
   const name = err?.name || '';
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
     return new Error(
-      'Permissão do microfone negada. Autorize o acesso ao microfone nas configurações do navegador e tente novamente.'
+      dspMsg(
+        'Permissão do microfone negada. Autorize o acesso ao microfone nas configurações do navegador e tente novamente.',
+        'Microphone permission denied. Allow microphone access in your browser settings and try again.'
+      )
     );
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
     return new Error(
-      'Nenhum microfone foi encontrado neste dispositivo. Conecte um microfone ou envie um arquivo de áudio.'
+      dspMsg(
+        'Nenhum microfone foi encontrado neste dispositivo. Conecte um microfone ou envie um arquivo de áudio.',
+        'No microphone was found on this device. Connect a microphone or upload an audio file.'
+      )
     );
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
     return new Error(
-      'O microfone está ocupado ou não pôde ser iniciado. Feche outros aplicativos que estejam usando o áudio.'
+      dspMsg(
+        'O microfone está ocupado ou não pôde ser iniciado. Feche outros aplicativos que estejam usando o áudio.',
+        'The microphone is busy or could not start. Close other apps using audio and try again.'
+      )
     );
   }
   if (name === 'SecurityError') {
     return new Error(
-      'A gravação exige conexão segura (HTTPS ou localhost). Abra a página em um contexto seguro.'
+      dspMsg(
+        'A gravação exige conexão segura (HTTPS ou localhost). Abra a página em um contexto seguro.',
+        'Recording requires a secure connection (HTTPS or localhost). Open the page in a secure context.'
+      )
     );
   }
   if (name === 'AbortError') {
-    return new Error('A gravação foi interrompida pelo sistema antes de começar.');
+    return new Error(
+      dspMsg(
+        'A gravação foi interrompida pelo sistema antes de começar.',
+        'Recording was interrupted by the system before it started.'
+      )
+    );
   }
   return new Error(
     err?.message
-      ? `Não foi possível acessar o microfone: ${err.message}`
-      : 'Não foi possível acessar o microfone. Verifique as permissões do navegador.'
+      ? dspMsg(
+          `Não foi possível acessar o microfone: ${err.message}`,
+          `Could not access the microphone: ${err.message}`
+        )
+      : dspMsg(
+          'Não foi possível acessar o microfone. Verifique as permissões do navegador.',
+          'Could not access the microphone. Check your browser permissions.'
+        )
   );
 }
 
@@ -284,7 +319,10 @@ export async function recordFromMicrophone({
     typeof navigator.mediaDevices.getUserMedia !== 'function'
   ) {
     throw new Error(
-      'Seu navegador não suporta gravação de microfone neste ambiente. Use HTTPS/localhost ou envie um arquivo de áudio.'
+      dspMsg(
+        'Seu navegador não suporta gravação de microfone neste ambiente. Use HTTPS/localhost ou envie um arquivo de áudio.',
+        'Your browser does not support microphone recording in this environment. Use HTTPS/localhost or upload an audio file.'
+      )
     );
   }
 
@@ -992,7 +1030,13 @@ function peakMagnitudeNear(mag, targetHz, binHz, relTol = 0.14) {
   return peak;
 }
 
-function emptyAnalysis(durationSec = 0, warning = 'Áudio vazio ou muito curto para análise.') {
+function emptyAnalysis(
+  durationSec = 0,
+  warning = dspMsg(
+    'Áudio vazio ou muito curto para análise.',
+    'Audio is empty or too short for analysis.'
+  )
+) {
   return {
     durationSec: roundTo(durationSec, 2),
     voicedRatio: 0,
@@ -1046,13 +1090,19 @@ function emptyAnalysis(durationSec = 0, warning = 'Áudio vazio ou muito curto p
  */
 export function analyzeAudioBuffer(rawSamples, sampleRate) {
   if (!rawSamples || !rawSamples.length || !Number.isFinite(sampleRate) || sampleRate <= 0) {
-    return emptyAnalysis(0, 'Áudio inválido ou vazio.');
+    return emptyAnalysis(0, dspMsg('Áudio inválido ou vazio.', 'Invalid or empty audio.'));
   }
 
   const totalSamples = rawSamples.length;
   const durationSec = totalSamples / sampleRate;
   if (durationSec < 0.25) {
-    return emptyAnalysis(durationSec, 'Áudio muito curto. Grave pelo menos 2 a 4 segundos de fala.');
+    return emptyAnalysis(
+      durationSec,
+      dspMsg(
+        'Áudio muito curto. Grave pelo menos 2 a 4 segundos de fala.',
+        'Audio is too short. Record at least 2 to 4 seconds of speech.'
+      )
+    );
   }
 
   // Remoção de DC offset
@@ -1073,7 +1123,13 @@ export function analyzeAudioBuffer(rawSamples, sampleRate) {
   const hopSize = Math.max(256, Math.round(sampleRate * 0.015)); // ~15ms
 
   if (totalSamples < frameSize) {
-    return emptyAnalysis(durationSec, 'Áudio curto demais para análise espectral confiável.');
+    return emptyAnalysis(
+      durationSec,
+      dspMsg(
+        'Áudio curto demais para análise espectral confiável.',
+        'Audio is too short for reliable spectral analysis.'
+      )
+    );
   }
 
   const frameRms = [];
@@ -1120,7 +1176,10 @@ export function analyzeAudioBuffer(rawSamples, sampleRate) {
   if (voicedFrames.length < 4) {
     return emptyAnalysis(
       durationSec,
-      'Pouca voz detectada. Fale mais perto do microfone em um ambiente silencioso.'
+      dspMsg(
+        'Pouca voz detectada. Fale mais perto do microfone em um ambiente silencioso.',
+        'Little speech detected. Speak closer to the microphone in a quiet environment.'
+      )
     );
   }
 
@@ -1419,13 +1478,25 @@ export function analyzeAudioBuffer(rawSamples, sampleRate) {
   // Avisos de qualidade
   let qualityWarning = null;
   if (durationSec < 1.2) {
-    qualityWarning = 'Gravação curta (< 1,2s). Prefira falar uma frase inteira de 3 a 6 segundos.';
+    qualityWarning = dspMsg(
+      'Gravação curta (< 1,2s). Prefira falar uma frase inteira de 3 a 6 segundos.',
+      'Short recording (< 1.2s). Try speaking a full phrase of 3 to 6 seconds.'
+    );
   } else if (rmsGlobal < 0.015) {
-    qualityWarning = 'Sinal muito baixo. Aproxime o microfone e fale em volume confortável.';
+    qualityWarning = dspMsg(
+      'Sinal muito baixo. Aproxime o microfone e fale em volume confortável.',
+      'Signal is too quiet. Move closer to the microphone and speak at a comfortable volume.'
+    );
   } else if (voicedRatio < 0.18) {
-    qualityWarning = 'Pouca fala detectada no trecho. Evite pausas longas ou ruído de fundo.';
+    qualityWarning = dspMsg(
+      'Pouca fala detectada no trecho. Evite pausas longas ou ruído de fundo.',
+      'Little speech detected in the clip. Avoid long pauses or background noise.'
+    );
   } else if (hnrProxy < 5.5) {
-    qualityWarning = 'Ruído de fundo ou soprosidade muito altos detectados; a precisão pode variar.';
+    qualityWarning = dspMsg(
+      'Ruído de fundo ou soprosidade muito altos detectados; a precisão pode variar.',
+      'High background noise or breathiness detected; accuracy may vary.'
+    );
   }
 
   return {
