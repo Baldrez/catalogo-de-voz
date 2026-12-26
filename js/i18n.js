@@ -280,6 +280,15 @@ export const UI_STRINGS = {
     pts_unit: 'pts',
     recording_label_prefix: 'Gravação',
     default_entry_prefix: 'Registro',
+    btn_download_mp3: 'Baixar MP3',
+    btn_no_audio_saved: 'Sem áudio salvo',
+    mp3_no_audio_tooltip: 'Este registro antigo não possui áudio salvo localmente.',
+    mp3_no_audio: 'Nenhum áudio salvo encontrado para este registro.',
+    mp3_converting: 'Convertendo para MP3...',
+    mp3_downloaded: 'MP3 "{filename}" baixado!',
+    mp3_error: 'Não foi possível gerar o MP3 deste registro.',
+    detail_saved_audio: 'Áudio salvo localmente',
+    detail_audio_aria: 'Reproduzir áudio salvo deste registro',
 
     // ── Gráficos (charts.js) ──
     chart_radar_empty: 'Analise uma voz para ver o radar dos 4 pilares.',
@@ -532,6 +541,15 @@ export const UI_STRINGS = {
     pts_unit: 'pts',
     recording_label_prefix: 'Recording',
     default_entry_prefix: 'Entry',
+    btn_download_mp3: 'Download MP3',
+    btn_no_audio_saved: 'No audio saved',
+    mp3_no_audio_tooltip: 'This older entry has no locally saved audio.',
+    mp3_no_audio: 'No saved audio found for this entry.',
+    mp3_converting: 'Converting to MP3...',
+    mp3_downloaded: 'MP3 "{filename}" downloaded!',
+    mp3_error: 'Could not generate MP3 for this entry.',
+    detail_saved_audio: 'Locally saved audio',
+    detail_audio_aria: 'Play saved audio for this entry',
 
     // ── Charts (charts.js) ──
     chart_radar_empty: 'Analyze a voice sample to see the 4-pillar radar.',

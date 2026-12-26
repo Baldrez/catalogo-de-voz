@@ -54,6 +54,19 @@ import {
   applyStaticDOMTranslations,
 } from './i18n.js';
 
+import {
+  saveEntryAudio,
+  getEntryAudio,
+  deleteEntryAudio,
+  clearAllEntryAudio,
+  getAvailableAudioIds,
+} from './audio-store.js';
+
+import {
+  encodeSamplesToMp3Blob,
+  makeSafeMp3Filename,
+} from './mp3-encoder.js';
+
 const THEME_STORAGE_KEY = 'catalogo-voz-theme';
 const PILLAR_KEYS = ['tom', 'opacidade', 'foco', 'flutuacao'];
 const DEMO_LABELS = {
@@ -66,9 +79,12 @@ const DEMO_LABELS = {
 const state = {
   profile: loadProfile(),
   catalog: loadCatalog(),
+  audioIds: new Set(),
+  detailAudioObjectUrl: null,
+  activeDetailEntryId: null,
   activeTab: 'analisar',
   selectedPhraseId: null,
-  currentAudio: null, // { samples, sampleRate, durationSec, sourceType, label, objectUrl }
+  currentAudio: null, // { samples, sampleRate, durationSec, sourceType, label, objectUrl, blob }
   currentMetrics: null,
   currentAssessment: null,
   recorder: null,
@@ -402,7 +418,7 @@ function setPreviewAudio(blob, defaultLabel) {
   return objectUrl;
 }
 
-function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl, skipResultsScroll = false }) {
+function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl, blob = null, skipResultsScroll = false }) {
   try {
     const metrics = analyzeAudioBuffer(samples, sampleRate);
     const assessment = classifyVoice(metrics, state.profile, getLang());
@@ -414,6 +430,7 @@ function runAnalysis({ samples, sampleRate, sourceType, label, objectUrl, skipRe
       sourceType,
       label,
       objectUrl,
+      blob,
     };
     state.currentMetrics = metrics;
     state.currentAssessment = assessment;
@@ -475,6 +492,7 @@ async function handleRecordToggle() {
         sourceType: 'mic',
         label,
         objectUrl,
+        blob,
       });
       if (ok) {
         setRecordingUI(false, t('recording_done'));
@@ -532,6 +550,7 @@ async function handleAudioFile(file) {
       sourceType: 'upload',
       label: cleanName,
       objectUrl,
+      blob: file,
     });
     if (ok) {
       showToast(t('file_done'), 'success');
@@ -601,6 +620,7 @@ async function handleDemoPreset(presetId) {
       sourceType: 'demo',
       label,
       objectUrl,
+      blob: audioBlob,
       skipResultsScroll: true,
     });
 
@@ -889,8 +909,19 @@ function renderAnalysisResults(metrics, assessment) {
 
   requestAnimationFrame(() => {
     redrawCharts();
-    if (scroll) {
-      section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (scroll && section) {
+      const hasWarning = warningEl && !warningEl.hidden;
+      const target = hasWarning ? warningEl : section.querySelector('.summary-card') || section;
+      const header = document.querySelector('.site-header');
+      const headerOffset = header ? header.getBoundingClientRect().height + 16 : 24;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
     }
   });
 }
@@ -898,7 +929,7 @@ function renderAnalysisResults(metrics, assessment) {
 function setupResultActions() {
   const saveBtn = document.getElementById('btn-save-catalog');
   if (saveBtn) {
-    saveBtn.addEventListener('click', () => {
+    saveBtn.addEventListener('click', async () => {
       if (!state.currentMetrics || !state.currentAssessment) {
         showToast(t('save_need_analysis'), 'info');
         return;
@@ -913,6 +944,7 @@ function setupResultActions() {
         `${t('default_entry_prefix')} ${state.catalog.length + 1}`;
       const notes = notesInput?.value.trim() || '';
       const phraseText = phraseEl?.value.trim() || '';
+      const audioBlob = state.currentAudio?.blob || null;
 
       const newEntry = addCatalogEntry({
         label,
@@ -922,7 +954,22 @@ function setupResultActions() {
         metrics: state.currentMetrics,
         assessment: state.currentAssessment,
         notes,
+        hasAudio: Boolean(audioBlob),
+        audioMime: audioBlob?.type || '',
       });
+
+      if (audioBlob) {
+        try {
+          const saved = await saveEntryAudio(newEntry.id, audioBlob, {
+            mimeType: audioBlob.type || 'audio/webm',
+          });
+          if (saved) {
+            state.audioIds.add(newEntry.id);
+          }
+        } catch (err) {
+          console.warn('Não foi possível salvar áudio no IndexedDB:', err);
+        }
+      }
 
       state.catalog = loadCatalog();
       updateCatalogCountBadge();
@@ -1075,13 +1122,76 @@ function renderComparisonBox() {
   box.hidden = false;
 }
 
+function revokeDetailAudioUrl() {
+  if (state.detailAudioObjectUrl) {
+    URL.revokeObjectURL(state.detailAudioObjectUrl);
+    state.detailAudioObjectUrl = null;
+  }
+  state.activeDetailEntryId = null;
+}
+
+async function downloadEntryAsMp3(entry, triggerBtn) {
+  if (!entry || triggerBtn?.getAttribute('aria-busy') === 'true') return;
+
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.setAttribute('aria-busy', 'true');
+  }
+
+  let objectUrl = null;
+  try {
+    const record = await getEntryAudio(entry.id);
+    if (!record?.blob) {
+      state.audioIds.delete(entry.id);
+      showToast(t('mp3_no_audio'), 'info');
+      return;
+    }
+
+    const mime = String(record.mimeType || record.blob.type || '').toLowerCase();
+    let mp3Blob = record.blob;
+    if (!mime.includes('audio/mpeg') && !mime.includes('audio/mp3')) {
+      showToast(t('mp3_converting'), 'info');
+      const decoded = await decodeAudioFile(record.blob);
+      mp3Blob = encodeSamplesToMp3Blob(decoded.samples, decoded.sampleRate, 128);
+    }
+
+    const filename = makeSafeMp3Filename(entry.label, entry.createdAt);
+    objectUrl = URL.createObjectURL(mp3Blob);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    objectUrl = null;
+    showToast(t('mp3_downloaded', { filename }), 'success');
+  } catch (err) {
+    console.error('MP3 download error:', err);
+    showToast(err?.message || t('mp3_error'), 'error');
+  } finally {
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+    }
+    if (triggerBtn) {
+      const hasAudio = state.audioIds.has(entry.id);
+      triggerBtn.disabled = !hasAudio;
+      triggerBtn.removeAttribute('aria-busy');
+    }
+  }
+}
+
 function openEntryDetailDialog(entry) {
   const dialog = document.getElementById('detail-dialog');
   const titleEl = document.getElementById('detail-dialog-title');
   const bodyEl = document.getElementById('detail-dialog-body');
   if (!dialog || !titleEl || !bodyEl || !entry) return;
 
+  revokeDetailAudioUrl();
+  state.activeDetailEntryId = entry.id;
+
   titleEl.textContent = entry.label || 'Detalhes do registro';
+  const hasSavedAudio = state.audioIds.has(entry.id);
 
   const pillarsHtml = PILLAR_KEYS.map((key) => {
     const p = entry.assessment?.pillars?.[key];
@@ -1104,6 +1214,8 @@ function openEntryDetailDialog(entry) {
         <span class="meta-chip">${escapeHtml(t('detail_alignment'))} <strong class="mono">${Math.round(entry.assessment?.overallScore ?? 0)}/100</strong></span>
       </div>
 
+      <div id="detail-audio-slot"></div>
+
       ${entry.phraseText ? `<div><span class="step-label">${escapeHtml(t('detail_phrase'))}</span><p class="card-description">"${escapeHtml(entry.phraseText)}"</p></div>` : ''}
       ${entry.notes ? `<div><span class="step-label">${escapeHtml(t('detail_notes'))}</span><p class="card-description">${escapeHtml(entry.notes)}</p></div>` : ''}
 
@@ -1114,11 +1226,24 @@ function openEntryDetailDialog(entry) {
 
       ${entry.assessment?.overallSummary ? `<p class="pillar-feedback">${escapeHtml(entry.assessment.overallSummary)}</p>` : ''}
 
-      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+      <div class="detail-dialog-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm btn-download-mp3"
+          id="btn-dialog-download-mp3"
+          data-action="download-mp3"
+          data-entry-id="${escapeHtml(entry.id)}"
+          ${hasSavedAudio ? '' : `disabled title="${escapeHtml(t('mp3_no_audio_tooltip'))}"`}
+        >${escapeHtml(hasSavedAudio ? t('btn_download_mp3') : t('btn_no_audio_saved'))}</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-dialog-copy">${escapeHtml(t('btn_copy_report'))}</button>
       </div>
     </div>
   `;
+
+  const mp3Btn = bodyEl.querySelector('#btn-dialog-download-mp3');
+  if (mp3Btn) {
+    mp3Btn.addEventListener('click', () => downloadEntryAsMp3(entry, mp3Btn));
+  }
 
   const copyBtn = bodyEl.querySelector('#btn-dialog-copy');
   if (copyBtn) {
@@ -1137,6 +1262,40 @@ function openEntryDetailDialog(entry) {
   } else {
     dialog.setAttribute('open', '');
   }
+
+  // Carrega o áudio salvo localmente (IndexedDB) para reprodução inline
+  const targetEntryId = entry.id;
+  getEntryAudio(targetEntryId)
+    .then((record) => {
+      if (state.activeDetailEntryId !== targetEntryId || !dialog.open) return;
+      const slot = bodyEl.querySelector('#detail-audio-slot');
+      if (!record?.blob || !slot) {
+        if (hasSavedAudio) {
+          state.audioIds.delete(targetEntryId);
+        }
+        return;
+      }
+      state.audioIds.add(targetEntryId);
+      if (state.detailAudioObjectUrl) {
+        URL.revokeObjectURL(state.detailAudioObjectUrl);
+      }
+      const audioUrl = URL.createObjectURL(record.blob);
+      state.detailAudioObjectUrl = audioUrl;
+      slot.innerHTML = `
+        <div class="detail-audio-box">
+          <span class="step-label">${escapeHtml(t('detail_saved_audio'))}</span>
+          <audio controls class="detail-audio-player" aria-label="${escapeHtml(t('detail_audio_aria'))}" src="${escapeHtml(audioUrl)}"></audio>
+        </div>
+      `;
+      if (mp3Btn) {
+        mp3Btn.disabled = false;
+        mp3Btn.removeAttribute('title');
+        mp3Btn.textContent = t('btn_download_mp3');
+      }
+    })
+    .catch((err) => {
+      console.warn('Erro ao carregar áudio salvo do registro:', err);
+    });
 }
 
 function renderCatalog() {
@@ -1159,6 +1318,7 @@ function renderCatalog() {
   listEl.innerHTML = filtered
     .map((entry) => {
       const isSelected = state.compareIds.includes(entry.id);
+      const hasAudio = state.audioIds.has(entry.id);
       const pills = PILLAR_KEYS.map((key) => {
         const p = entry.assessment?.pillars?.[key];
         const shortName = t(`chart_pillar_${key}`);
@@ -1193,7 +1353,16 @@ function renderCatalog() {
           ${entry.notes ? `<p class="card-description">${escapeHtml(entry.notes)}</p>` : ''}
 
           <div class="entry-actions">
-            <button type="button" class="btn btn-secondary btn-sm js-view-detail" data-id="${escapeHtml(entry.id)}">${escapeHtml(t('view_details'))}</button>
+            <div class="entry-actions-left">
+              <button type="button" class="btn btn-secondary btn-sm js-view-detail" data-id="${escapeHtml(entry.id)}">${escapeHtml(t('view_details'))}</button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm btn-download-mp3"
+                data-action="download-mp3"
+                data-entry-id="${escapeHtml(entry.id)}"
+                ${hasAudio ? '' : `disabled title="${escapeHtml(t('mp3_no_audio_tooltip'))}"`}
+              >${escapeHtml(hasAudio ? t('btn_download_mp3') : t('btn_no_audio_saved'))}</button>
+            </div>
             <button type="button" class="btn btn-danger-ghost btn-sm js-delete-entry" data-id="${escapeHtml(entry.id)}">${escapeHtml(t('delete_btn'))}</button>
           </div>
         </article>
@@ -1223,7 +1392,13 @@ function setupCatalogControls() {
 
   const listEl = document.getElementById('catalog-list');
   if (listEl) {
-    listEl.addEventListener('click', (e) => {
+    listEl.addEventListener('click', async (e) => {
+      const mp3Btn = e.target.closest('[data-action="download-mp3"]');
+      if (mp3Btn) {
+        const entry = state.catalog.find((item) => item.id === mp3Btn.dataset.entryId);
+        if (entry) await downloadEntryAsMp3(entry, mp3Btn);
+        return;
+      }
       const detailBtn = e.target.closest('.js-view-detail');
       if (detailBtn) {
         const entry = state.catalog.find((item) => item.id === detailBtn.dataset.id);
@@ -1235,6 +1410,8 @@ function setupCatalogControls() {
         const entry = state.catalog.find((item) => item.id === delBtn.dataset.id);
         if (!entry) return;
         deleteCatalogEntry(entry.id);
+        await deleteEntryAudio(entry.id).catch(() => false);
+        state.audioIds.delete(entry.id);
         state.catalog = loadCatalog();
         state.compareIds = state.compareIds.filter((id) => id !== entry.id);
         renderCatalog();
@@ -1294,12 +1471,14 @@ function setupCatalogControls() {
 
   const clearBtn = document.getElementById('btn-clear-catalog');
   if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
+    clearBtn.addEventListener('click', async () => {
       if (state.catalog.length === 0) return;
       if (!window.confirm(t('clear_confirm'))) {
         return;
       }
       clearCatalog();
+      await clearAllEntryAudio().catch(() => false);
+      state.audioIds.clear();
       state.catalog = [];
       state.compareIds = [];
       renderCatalog();
@@ -1309,10 +1488,18 @@ function setupCatalogControls() {
 
   const dialog = document.getElementById('detail-dialog');
   const closeDialogBtn = document.getElementById('btn-close-dialog');
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      revokeDetailAudioUrl();
+    });
+  }
   if (closeDialogBtn && dialog) {
     closeDialogBtn.addEventListener('click', () => {
       if (typeof dialog.close === 'function') dialog.close();
-      else dialog.removeAttribute('open');
+      else {
+        dialog.removeAttribute('open');
+        revokeDetailAudioUrl();
+      }
     });
   }
 }
@@ -1621,6 +1808,17 @@ function init() {
   applyStaticDOMTranslations(getLang());
   setupLanguageSwitcher();
   setupResizeHandling();
+
+  getAvailableAudioIds()
+    .then((ids) => {
+      state.audioIds = ids instanceof Set ? ids : new Set();
+      if (state.activeTab === 'catalogo') {
+        renderCatalog();
+      }
+    })
+    .catch((err) => {
+      console.warn('Não foi possível listar áudios salvos localmente:', err);
+    });
 }
 
 if (document.readyState === 'loading') {
