@@ -910,7 +910,8 @@ function renderAnalysisResults(metrics, assessment) {
   requestAnimationFrame(() => {
     redrawCharts();
     if (scroll && section) {
-      const target = section.querySelector('.summary-card') || section;
+      const hasWarning = warningEl && !warningEl.hidden;
+      const target = hasWarning ? warningEl : section.querySelector('.summary-card') || section;
       const header = document.querySelector('.site-header');
       const headerOffset = header ? header.getBoundingClientRect().height + 16 : 24;
       const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
